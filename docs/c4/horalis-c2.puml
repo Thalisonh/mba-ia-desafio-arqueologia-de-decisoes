@@ -1,0 +1,39 @@
+@startuml horalis-c2
+!include <C4/C4_Container>
+
+title Horalis - C2 - Contêineres (estado atual)
+
+Person(equipe, "Equipe da clínica", "Admin, recepção e profissional.")
+System_Ext(app_mobile, "App do paciente", "Aplicativo móvel.")
+System_Ext(whatsapp, "WhatsApp Cloud API (Meta)", "Lembretes por WhatsApp.")
+System_Ext(twilio, "Twilio", "Lembretes por SMS.")
+System_Ext(sentry, "Sentry", "Registro de erros.")
+
+System_Boundary(horalis, "Horalis") {
+  Container(nginx, "Servidor web", "nginx 1.27", "Serve public/ e repassa as requisições PHP para a aplicação.")
+  Container(web, "Aplicação web", "PHP 8.2, Laravel 10, PHP-FPM", "Painel em Blade e API /api/v1 do app do paciente.")
+  Container(scheduler, "Scheduler", "PHP 8.2, Laravel 10 (schedule:work)", "Roda lembretes:enfileirar a cada 10 minutos.")
+  Container(worker, "Worker", "PHP 8.2, Laravel 10 (queue:work)", "Executa os jobs de lembrete das filas notificacoes e default.")
+  ContainerDb(db, "Banco de dados", "PostgreSQL 16", "Schema único com tenant_id; CPF e notas clínicas criptografados.")
+  ContainerDb(redis, "Redis", "Redis 7.2", "Fila, cache e sessões.")
+  ContainerDb(s3, "Armazenamento de anexos", "Amazon S3 (S3 local no desenvolvimento)", "Bucket privado horalis-anexos.")
+}
+
+Rel(equipe, nginx, "Usa o painel", "HTTPS")
+Rel(app_mobile, nginx, "Chama a API", "HTTPS/JSON")
+Rel(nginx, web, "Repassa requisições PHP", "FastCGI")
+Rel(web, db, "Lê e grava dados", "SQL/PDO pgsql")
+Rel(web, redis, "Sessão e cache", "Redis/predis")
+Rel(web, s3, "Grava anexos e gera URL pré-assinada", "HTTPS/API S3")
+Rel(equipe, s3, "Baixa anexo pela URL pré-assinada", "HTTPS")
+Rel(scheduler, db, "Seleciona agendamentos das próximas 24 h", "SQL/PDO pgsql")
+Rel(scheduler, redis, "Enfileira jobs de lembrete e grava a trava", "Redis/predis")
+Rel(worker, redis, "Consome jobs da fila", "Redis/predis")
+Rel(worker, db, "Lê agendamento e grava lembrete_enviado_em", "SQL/PDO pgsql")
+Rel(worker, whatsapp, "Envia lembrete", "HTTPS/JSON, Graph API")
+Rel(worker, twilio, "Envia SMS quando o WhatsApp não serve ou falha", "HTTPS/REST")
+Rel(web, sentry, "Envia erros", "HTTPS")
+Rel(worker, sentry, "Envia erros", "HTTPS")
+
+SHOW_LEGEND()
+@enduml

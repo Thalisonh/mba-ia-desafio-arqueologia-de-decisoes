@@ -1,0 +1,51 @@
+@startuml horalis-c3
+!include <C4/C4_Component>
+
+title Horalis - C3 - Componentes da aplicação web (estado atual)
+
+Person(equipe, "Equipe da clínica")
+System_Ext(app_mobile, "App do paciente")
+Container(nginx, "Servidor web", "nginx", "Repassa requisições PHP.")
+ContainerDb(db, "Banco de dados", "PostgreSQL 16")
+ContainerDb(redis, "Redis", "Redis 7.2")
+ContainerDb(s3, "Armazenamento de anexos", "Amazon S3")
+
+Container_Boundary(web, "Aplicação web (Laravel 10)") {
+  Component(rotas_web, "Rotas e controllers do painel", "routes/web.php, Http/Controllers", "Agenda, agendamentos, pacientes, anexos, profissionais e lista de espera; telas Blade.")
+  Component(rotas_api, "Rotas e controllers da API v1", "routes/api.php, Http/Controllers/Api/V1", "Token, horários livres e agendamentos do paciente.")
+  Component(auth, "Autenticação", "Laravel Auth (sessão) e Sanctum", "Login da equipe por sessão; token opaco por dispositivo para o paciente.")
+  Component(mw_tenant, "IdentificarTenant", "Middleware", "Define a clínica da requisição a partir do usuário autenticado.")
+  Component(tenancy, "Tenancy", "TenantContext, TenantScope, BelongsToTenant", "Guarda a clínica atual e filtra os models por tenant_id.")
+  Component(models, "Models", "Eloquent", "Agendamento, Paciente, Profissional, Serviço, Bloqueio, Disponibilidade, Anexo, ListaEspera, User, Tenant.")
+  Component(disponibilidade, "Disponibilidade", "Serviço (app/Agenda)", "Calcula horários livres do profissional.")
+  Component(anexos, "ArmazenamentoAnexos", "Serviço (app/Anexos)", "Grava anexos e gera URL temporária de 10 minutos.")
+  Component(hashcpf, "HashCpf", "app/Criptografia", "HMAC-SHA256 do CPF para busca.")
+  Component(eventos, "Eventos de status", "AgendamentoStatusAlterado e listeners", "Registra a mudança no log e avisa a lista de espera no cancelamento.")
+}
+
+Rel(equipe, nginx, "Usa o painel", "HTTPS")
+Rel(app_mobile, nginx, "Chama a API", "HTTPS/JSON")
+Rel(nginx, rotas_web, "Repassa", "FastCGI")
+Rel(nginx, rotas_api, "Repassa", "FastCGI")
+Rel(rotas_web, auth, "Exige sessão")
+Rel(rotas_api, auth, "Exige token Sanctum")
+Rel(rotas_web, mw_tenant, "Passa pelo middleware tenant")
+Rel(rotas_api, mw_tenant, "Passa pelo middleware tenant")
+Rel(mw_tenant, tenancy, "Define a clínica atual")
+Rel(rotas_web, models, "Lê e grava")
+Rel(rotas_api, models, "Lê e grava")
+Rel(rotas_web, disponibilidade, "Consulta horários livres")
+Rel(rotas_api, disponibilidade, "Consulta horários livres")
+Rel(rotas_web, anexos, "Envia e baixa anexos")
+Rel(rotas_web, hashcpf, "Busca paciente por CPF")
+Rel(models, tenancy, "Aplica o escopo por tenant_id")
+Rel(models, hashcpf, "Calcula cpf_hash ao salvar paciente")
+Rel(models, eventos, "Dispara ao mudar o status")
+Rel(disponibilidade, models, "Lê disponibilidades, bloqueios e agendamentos")
+Rel(models, db, "SQL", "PDO pgsql")
+Rel(auth, redis, "Sessão", "Redis/predis")
+Rel(auth, db, "Tokens Sanctum", "PDO pgsql")
+Rel(anexos, s3, "Grava e assina URLs", "HTTPS/API S3")
+
+SHOW_LEGEND()
+@enduml
