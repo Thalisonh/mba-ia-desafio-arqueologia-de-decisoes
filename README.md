@@ -10,8 +10,8 @@ https://github.com/devfullcycle/mba-ia-desafio-arqueologia-de-decisoes
 
 ## Mapa da entrega e ordem de leitura
 
-1. [`docs/adrs/README.md`](docs/adrs/README.md): o índice. Comece por aqui. Tem a lista das 16 ADRs em ordem, o grafo
-   de relações em Mermaid, o resumo dos pontos em Needs Input e os 7 candidatos que avaliei e concluí que não pediam ADR.
+1. [`docs/adrs/README.md`](docs/adrs/README.md): o índice. Comece por aqui. Tem a lista das 15 ADRs em ordem, o grafo
+   de relações em Mermaid, o resumo dos pontos em Needs Input e os 8 candidatos que avaliei e concluí que não pediam ADR.
 2. [`docs/adrs/`](docs/adrs/): as ADRs, no formato MADR, uma decisão por arquivo. Leia na ordem numérica, que é a ordem
    cronológica das decisões. Cada uma termina com a seção Evidências, com os commits, arquivos e rastros que a sustentam.
 3. [`docs/HLD.md`](docs/HLD.md): a arquitetura de hoje, com componentes, fluxos, modelo de dados, interfaces,

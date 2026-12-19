@@ -28,7 +28,7 @@ Os dados de todas as clínicas ficam num único schema do PostgreSQL, separados 
 ([ADR-005](adrs/ADR-005-fila-redis-com-worker-dedicado-para-lembretes.md),
 [ADR-012](adrs/ADR-012-sessoes-no-redis.md)). Os anexos ficam num bucket S3
 ([ADR-011](adrs/ADR-011-anexos-no-s3-com-url-pre-assinada.md)). Os lembretes saem por WhatsApp (Cloud API da Meta) e,
-como fallback, por SMS (Twilio) ([ADR-016](adrs/ADR-016-whatsapp-cloud-api-como-canal-principal-com-fallback-para-sms.md)).
+como fallback, por SMS (Twilio) ([ADR-015](adrs/ADR-015-whatsapp-cloud-api-como-canal-principal-com-fallback-para-sms.md)).
 
 ```
 navegador (equipe) --> nginx --> app (PHP-FPM, Laravel) --> PostgreSQL
@@ -130,8 +130,9 @@ Um schema (`public`). Tabelas da clínica com `tenant_id` e índice nele.
   ([ADR-014](adrs/ADR-014-schema-unico-com-tenant-id-e-escopo-global.md)).
 - O envio de lembretes é assíncrono; o comando agendado só seleciona e enfileira, e o worker pode ser escalado à parte.
 - O scheduler roda num contêiner próprio, uma única vez, independente do número de instâncias web.
-- A busca de pacientes é no Postgres (`ilike` por nome, igualdade por `cpf_hash`); a troca por buscador externo foi
-  testada e rejeitada ([ADR-015](adrs/ADR-015-busca-de-pacientes-com-scout-e-meilisearch.md)).
+- A busca de pacientes é no Postgres (`ilike` por nome, igualdade por `cpf_hash`). Um teste com buscador externo em
+  2023 foi revertido sem deixar nada no código; está entre os candidatos descartados do
+  [índice de ADRs](adrs/README.md#candidatos-descartados).
 
 ## 8. Segurança
 

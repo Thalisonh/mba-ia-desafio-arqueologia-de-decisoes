@@ -5,7 +5,7 @@
 - **Relações:**
   - Relates to [ADR-005](ADR-005-fila-redis-com-worker-dedicado-para-lembretes.md)
   - Relates to [ADR-007](ADR-007-sms-via-twilio-como-canal-de-lembrete.md)
-  - Relates to [ADR-016](ADR-016-whatsapp-cloud-api-como-canal-principal-com-fallback-para-sms.md)
+  - Relates to [ADR-015](ADR-015-whatsapp-cloud-api-como-canal-principal-com-fallback-para-sms.md)
 
 ## Contexto e problema
 
@@ -30,7 +30,7 @@ canal valia para todas as clínicas, escolhido no `.env`.
 ### Positivas
 
 - Em 2023 o WhatsApp entrou como mais uma implementação, com uma cadeia de fallback, "quase sem mexer no job"
-  (ADR-016). Juliana registrou: "a interface de 2020 se pagou".
+  (ADR-015). Juliana registrou: "a interface de 2020 se pagou".
 - Em desenvolvimento os canais podem ser trocados por um canal que só escreve no log (`LogCanal`, `8e6ba6a`).
 
 ### Negativas

@@ -4,7 +4,7 @@
 - **Data:** 2020-03-10
 - **Relações:**
   - Depends on [ADR-006](ADR-006-interface-canallembrete-para-os-canais.md)
-  - Amended by [ADR-016](ADR-016-whatsapp-cloud-api-como-canal-principal-com-fallback-para-sms.md)
+  - Amended by [ADR-015](ADR-015-whatsapp-cloud-api-como-canal-principal-com-fallback-para-sms.md)
 
 ## Contexto e problema
 
@@ -35,7 +35,7 @@ simples e número brasileiro" (Rafael: "provedor externo, não vou inventar nada
 
 - Custo por mensagem (Helena perguntou o preço no mesmo dia; "uns centavos").
 - Dependência de um provedor externo: em 2024-03-11 a instabilidade do Twilio prendeu e repetiu jobs (ADR-005).
-- Em 2023 a ADR-016 fez do WhatsApp o canal principal; o SMS ficou como fallback, porque continuava com faltas mais
+- Em 2023 a ADR-015 fez do WhatsApp o canal principal; o SMS ficou como fallback, porque continuava com faltas mais
   altas (18% no piloto) e custo maior por mensagem.
 
 ## Evidências

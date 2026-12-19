@@ -40,7 +40,7 @@ Motivos das opções descartadas, segundo Rafael:
   (#arquitetura, 2020-02-17 e 2020-02-18).
 - Os jobs ficam no Redis e podem ser reprocessados: no incidente de 2022-04-12 os lembretes falhos foram reenviados
   com `queue:retry` (postmortem).
-- A fila é a base dos canais de lembrete (ADR-006, ADR-007, ADR-016).
+- A fila é a base dos canais de lembrete (ADR-006, ADR-007, ADR-015).
 
 ### Negativas
 
